@@ -60,11 +60,12 @@ class DownloadEngine @Inject constructor(
         expectedSize: Long?,
         sha256: String?,
         onComplete: (DownloadResult) -> Unit,
-        onError: (String) -> Unit
+        onError: (String) -> Unit,
+        onProgress: (bytes: Long, total: Long, bytesPerSecond: Long) -> Unit = { _, _, _ -> }
     ) {
         activeJob?.cancel()
         activeJob = launchOnDispatcher {
-            runCatching { perform(url, destination, expectedSize, sha256) }
+            runCatching { perform(url, destination, expectedSize, sha256, onProgress) }
                 .onSuccess { onComplete(it) }
                 .onFailure { error ->
                     if (error is CancellationException) {
@@ -103,7 +104,8 @@ class DownloadEngine @Inject constructor(
         url: String,
         destination: File,
         expectedSize: Long?,
-        sha256: String?
+        sha256: String?,
+        onProgress: (bytes: Long, total: Long, bytesPerSecond: Long) -> Unit
     ): DownloadResult = withContext(dispatcher) {
         val part = File(destination.parentFile, "${destination.name}.part")
         destination.parentFile?.mkdirs()
@@ -162,6 +164,7 @@ class DownloadEngine @Inject constructor(
                             if (now - lastReport >= 250) {
                                 val speed = windowBytes * 1000 / min(now - lastReport, 1L)
                                 _state.value = DownloadState.Downloading(bytes, total, speed)
+                                onProgress(bytes, total, speed)
                                 lastReport = now
                                 windowBytes = 0
                             }

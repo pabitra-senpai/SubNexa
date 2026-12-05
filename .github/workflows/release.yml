@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 120
     env:
       KEYSTORE_PATH: ${{ runner.temp }}/subnexa-release.jks
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
@@ -98,10 +99,18 @@ jobs:
           find app/build/outputs/apk -name '*.apk' -type f -exec cp {} release-out/ \;
           cd release-out
           python3 - <<'PY'
-          import hashlib, json, os
+          import hashlib, json, os, subprocess
 
           version_name = os.environ["VERSION_NAME"]
           version_code = int(os.environ["VERSION_CODE"])
+          try:
+              notes = subprocess.check_output(
+                  ["git", "log", "-n", "8", "--pretty=- %s"], text=True
+              ).strip()
+          except Exception:
+              notes = "See the release page for changes."
+          if not notes:
+              notes = "See the release page for changes."
           expected = {
               "lite": f"SubNexa-{version_name}-lite-armeabi-v7a.apk",
               "standard": f"SubNexa-{version_name}-standard-arm64-v8a.apk",
@@ -127,7 +136,7 @@ jobs:
               "versionName": version_name,
               "versionCode": version_code,
               "minVersionCode": 10000,
-              "notes": "See release notes.",
+              "notes": notes,
               "variants": variants,
           }
           with open("update.json", "w", encoding="utf-8") as out:

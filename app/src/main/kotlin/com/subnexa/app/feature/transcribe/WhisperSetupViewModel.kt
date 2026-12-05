@@ -60,9 +60,10 @@ class WhisperSetupViewModel @Inject constructor(
             val available = models.models.value.filter { it.installed }
             val prefs = settings.settings.first()
             val interrupted = settings.interruptedWindow.first()
+            val ordered = available.sortedByDescending { it.entry.id == prefs.defaultModelId }
             _state.update {
                 it.copy(
-                    models = available,
+                    models = ordered,
                     languages = runCatching { WhisperLanguages.all() }.getOrDefault(emptyList()),
                     selectedLanguage = prefs.language,
                     batterySaver = power?.isPowerSaveMode == true,

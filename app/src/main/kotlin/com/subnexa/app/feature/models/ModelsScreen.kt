@@ -32,12 +32,16 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.subnexa.app.R
 import com.subnexa.app.core.designsystem.SubNexaCard
+import com.subnexa.app.core.designsystem.SubNexaIcons
 import com.subnexa.app.core.designsystem.SubNexaTopBar
 
 /** Model manager screen. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ModelsScreen(modifier: Modifier = Modifier) {
+fun ModelsScreen(
+    modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null
+) {
     val viewModel: ModelsViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -56,7 +60,13 @@ fun ModelsScreen(modifier: Modifier = Modifier) {
     Scaffold(
         modifier = modifier,
         snackbarHost = { SnackbarHost(snackbar) },
-        topBar = { SubNexaTopBar(title = stringResource(R.string.models_title)) }
+        topBar = {
+            SubNexaTopBar(
+                title = stringResource(R.string.models_title),
+                navigationIcon = if (onBack != null) SubNexaIcons.Back else null,
+                onNavigateUp = onBack
+            )
+        }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).padding(12.dp)) {
             Row(
@@ -75,6 +85,16 @@ fun ModelsScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                if (state.updateRequired) {
+                    item {
+                        SubNexaCard(modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                stringResource(R.string.settings_update_required),
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+                }
                 items(state.models, key = { it.entry.id }) { availability ->
                     val entry = availability.entry
                     SubNexaCard(modifier = Modifier.fillMaxWidth()) {

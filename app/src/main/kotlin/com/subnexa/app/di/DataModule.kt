@@ -18,8 +18,10 @@ import com.subnexa.app.data.media.WaveformSource
 import com.subnexa.app.data.media.VideoMetadataReader
 import com.subnexa.app.data.repo.CueRepository
 import com.subnexa.app.data.repo.CueRepositoryImpl
+import com.subnexa.app.data.repo.DefaultStyleProvider
 import com.subnexa.app.data.repo.ProjectRepository
 import com.subnexa.app.data.repo.ProjectRepositoryImpl
+import com.subnexa.app.data.repo.SettingsDefaultStyleProvider
 import com.subnexa.app.data.repo.VideoAccessChecker
 import dagger.Binds
 import dagger.Module
@@ -82,4 +84,8 @@ abstract class DataBindings {
     @Binds
     @Singleton
     abstract fun bindCueRepository(impl: CueRepositoryImpl): CueRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindDefaultStyle(impl: SettingsDefaultStyleProvider): DefaultStyleProvider
 }

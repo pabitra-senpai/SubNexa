@@ -54,6 +54,7 @@ class ProjectRepositoryImpl @Inject constructor(
     private val cueDao: CueDao,
     private val metadata: VideoMetadataReader,
     private val thumbnails: ThumbnailSource,
+    private val defaultStyle: DefaultStyleProvider,
     @IoDispatcher private val dispatcher: CoroutineDispatcher
 ) : ProjectRepository {
 
@@ -84,6 +85,7 @@ class ProjectRepositoryImpl @Inject constructor(
             videoUri = videoUri,
             durationMs = info.durationMs,
             sourceType = source,
+            styleJson = defaultStyle.defaultStyleJson(),
             createdAt = now,
             updatedAt = now
         )
@@ -101,6 +103,7 @@ class ProjectRepositoryImpl @Inject constructor(
                 videoUri = "",
                 durationMs = durationMs,
                 sourceType = SourceType.MANUAL,
+                styleJson = defaultStyle.defaultStyleJson(),
                 createdAt = now,
                 updatedAt = now
             )

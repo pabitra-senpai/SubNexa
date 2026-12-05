@@ -8,10 +8,13 @@ import androidx.work.Constraints
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import com.subnexa.app.BuildConfig
 import com.subnexa.app.data.models.ModelAvailability
 import com.subnexa.app.data.models.ModelEntry
 import com.subnexa.app.data.models.ModelRepository
 import com.subnexa.app.data.prefs.SettingsDataStore
+import com.subnexa.app.data.update.UpdateInfo
+import com.subnexa.app.data.update.UpdateLogic
 import com.subnexa.app.service.DownloadWorker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -21,6 +24,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
 /** Model manager state. */
@@ -30,6 +35,7 @@ data class ModelsUiState(
     val storageUsed: Long = 0L,
     val progress: Map<String, Int> = emptyMap(),
     val pendingImportEntry: String? = null,
+    val updateRequired: Boolean = false,
     val message: String? = null
 )
 
@@ -47,7 +53,12 @@ class ModelsViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             settings.settings.collectLatest { prefs ->
-                _state.update { it.copy(wifiOnly = prefs.wifiOnly) }
+                val required = runCatching {
+                    Json.decodeFromString<UpdateInfo>(prefs.cachedUpdateJson)
+                }.getOrNull()?.let {
+                    UpdateLogic.isBelowMinimum(BuildConfig.VERSION_CODE, it.minVersionCode)
+                } ?: false
+                _state.update { it.copy(wifiOnly = prefs.wifiOnly, updateRequired = required) }
             }
         }
         viewModelScope.launch {

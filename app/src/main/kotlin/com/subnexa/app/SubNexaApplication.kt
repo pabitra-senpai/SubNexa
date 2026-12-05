@@ -4,6 +4,8 @@ import android.app.Application
 import android.os.StrictMode
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import com.subnexa.app.diagnostics.DiagnosticLog
+import com.subnexa.app.service.UpdateScheduler
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -20,6 +22,12 @@ class SubNexaApplication : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        DiagnosticLog.append(
+            this,
+            "app",
+            "start version=${BuildConfig.VERSION_CODE} variant=${BuildConfig.VARIANT}"
+        )
+        UpdateScheduler.schedule(this, wifiOnly = true, replace = false)
         if (BuildConfig.DEBUG) {
             StrictMode.setThreadPolicy(
                 StrictMode.ThreadPolicy.Builder()

@@ -77,6 +77,7 @@ import kotlinx.coroutines.withContext
 fun LibraryScreen(
     onOpenProject: (Long) -> Unit,
     onOpenModels: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val viewModel: LibraryViewModel = hiltViewModel()
@@ -196,6 +197,12 @@ fun LibraryScreen(
                         androidx.compose.material3.Icon(
                             SubNexaIcons.Storage,
                             contentDescription = stringResource(R.string.models_title)
+                        )
+                    }
+                    androidx.compose.material3.IconButton(onClick = onOpenSettings) {
+                        androidx.compose.material3.Icon(
+                            SubNexaIcons.Settings,
+                            contentDescription = stringResource(R.string.action_settings)
                         )
                     }
                     Box {

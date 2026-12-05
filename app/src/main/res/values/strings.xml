@@ -29,6 +29,11 @@
     <string name="appearance_title">Appearance</string>
     <string name="appearance_size">Size</string>
     <string name="appearance_outline">Outline</string>
+    <string name="appearance_color">Color</string>
+    <string name="appearance_color_default">Default</string>
+    <string name="appearance_color_white">White</string>
+    <string name="appearance_color_amber">Amber</string>
+    <string name="appearance_color_green">Green</string>
     <string name="appearance_background">Background box</string>
     <string name="export_title">Export subtitles</string>
     <string name="export_bom">Include UTF-8 BOM</string>
@@ -115,4 +120,79 @@
     <string name="intro_2_body">Pick an embedded track, import a subtitle file, or generate subtitles with on-device Whisper.</string>
     <string name="intro_3_title">Everything stays on your device</string>
     <string name="intro_3_body">No account, no uploads. Video and audio never leave the phone.</string>
+
+    <!-- Settings -->
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_subtitles">Subtitles</string>
+    <string name="settings_snapping">Timeline snapping</string>
+    <string name="settings_snapping_body">Snap to the playhead, cue edges and a 0.1 s grid.</string>
+    <string name="settings_language">Default language</string>
+    <string name="settings_default_model">Default Whisper model</string>
+    <string name="settings_default_style">Default subtitle style</string>
+    <string name="settings_default_style_body">Customize</string>
+    <string name="settings_default_style_note">New projects start with this style. Existing projects keep their own style.</string>
+    <string name="settings_downloads">Downloads</string>
+    <string name="settings_wifi_only_body">Use Wi-Fi for model downloads and background update checks.</string>
+    <string name="settings_update_channel">Update channel</string>
+    <string name="settings_channel_stable">Stable</string>
+    <string name="settings_channel_beta">Beta</string>
+    <string name="settings_daily_check">Daily update check</string>
+    <string name="settings_daily_check_body">Check once a day in the background and post a quiet notification.</string>
+    <string name="settings_updates">Updates</string>
+    <string name="settings_version">Version %1$s · %2$s</string>
+    <string name="settings_check_updates">Check for updates</string>
+    <string name="settings_update_required">This version is below the minimum supported version. Update to download models and check for updates. Your projects stay usable.</string>
+    <string name="settings_storage">Storage</string>
+    <string name="settings_storage_models">Models: %1$s</string>
+    <string name="settings_storage_cache">Cache: %1$s</string>
+    <string name="settings_clear_cache">Clear cache</string>
+    <string name="settings_about_section">About</string>
+    <string name="settings_about">About and licenses</string>
+    <string name="settings_about_body">Version, licenses</string>
+
+    <!-- Updater -->
+    <string name="update_title">Updates</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_up_to_date">You are up to date</string>
+    <string name="update_current_version">Installed version %1$s</string>
+    <string name="update_available">SubNexa %1$s is available</string>
+    <string name="update_size">%1$d MB · same variant as this app</string>
+    <string name="update_variant_missing">This release has no %1$s APK. Download it from GitHub Releases.</string>
+    <string name="update_required">This update is required for model downloads and update checks. Your projects stay usable.</string>
+    <string name="update_notes">Release notes</string>
+    <string name="update_now">Update now</string>
+    <string name="update_later">Later</string>
+    <string name="update_skip">Skip this version</string>
+    <string name="update_downloading">Downloading the update…</string>
+    <string name="update_progress">%1$d%%</string>
+    <string name="update_verifying">Verifying the download…</string>
+    <string name="update_ready">Ready to install</string>
+    <string name="update_ready_body">The APK matches this app's signing key. Android will ask you to confirm the install.</string>
+    <string name="update_install">Install update</string>
+    <string name="update_permission_title">Allow installs from SubNexa</string>
+    <string name="update_permission_body">Android needs your permission before an app can install an update. Open the setting, allow SubNexa, then return and tap Install again.</string>
+    <string name="update_open_settings">Open install settings</string>
+    <string name="update_installing">Installing…</string>
+    <string name="update_installing_body">Follow the system confirmation. SubNexa never installs silently.</string>
+    <string name="update_failed">Update failed</string>
+    <string name="update_retry">Retry</string>
+    <string name="update_channel_name">App updates</string>
+    <string name="update_notification_title">SubNexa %1$s is available</string>
+    <string name="update_notification_body">Open SubNexa to review and install the update.</string>
+    <string name="whats_new_title">What\'s new</string>
+
+    <!-- About and diagnostics -->
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s (%2$d)</string>
+    <string name="about_variant">%1$s · %2$s build</string>
+    <string name="about_offline">Offline editor. No accounts, analytics or ads. Network access is used only for model downloads and update checks.</string>
+    <string name="about_licenses">Licenses</string>
+    <string name="about_source">Source code</string>
+    <string name="about_no_warranty">Provided as-is, without warranty. Whisper output can contain mistakes; review subtitles before publishing.</string>
+    <string name="diagnostics_subject">SubNexa diagnostic report</string>
+    <string name="diagnostics_share">Share diagnostic log</string>
 </resources>

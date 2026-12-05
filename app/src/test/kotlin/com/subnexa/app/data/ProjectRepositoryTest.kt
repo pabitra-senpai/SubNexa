@@ -9,8 +9,10 @@ import com.subnexa.app.data.db.SourceType
 import com.subnexa.app.data.media.ThumbnailSource
 import com.subnexa.app.data.media.VideoInfo
 import com.subnexa.app.data.media.VideoMetadataReader
+import com.subnexa.app.data.repo.DefaultStyleProvider
 import com.subnexa.app.data.repo.ProjectRepositoryImpl
 import com.subnexa.app.data.repo.ProjectSort
+import com.subnexa.app.data.model.SubtitleStyle
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -107,6 +109,10 @@ private class FakeThumbnails : ThumbnailSource {
     override suspend fun capture(projectId: Long, videoUri: String): String = "/cache/$projectId.jpg"
 }
 
+private class FakeDefaultStyle : DefaultStyleProvider {
+    override suspend fun defaultStyleJson(): String = SubtitleStyle.defaultJson
+}
+
 class ProjectRepositoryTest {
     private val store = FakeStore()
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default
@@ -115,6 +121,7 @@ class ProjectRepositoryTest {
         FakeCueDao(store),
         FakeMetadata(),
         FakeThumbnails(),
+        FakeDefaultStyle(),
         dispatcher
     )
 
