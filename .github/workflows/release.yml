@@ -1,0 +1,176 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build signed release APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      KEYSTORE_PATH: ${{ runner.temp }}/subnexa-release.jks
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+    steps:
+      - name: Checkout (with whisper.cpp submodule)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned SDK, NDK and CMake
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Derive version from tag
+        id: version
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          if [[ ! "$TAG" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)(-beta\.([0-9]+))?$ ]]; then
+            echo "::error::Invalid release tag '$TAG'. Expected vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-beta.N"
+            exit 1
+          fi
+          MAJOR="${BASH_REMATCH[1]}"
+          MINOR="${BASH_REMATCH[2]}"
+          PATCH="${BASH_REMATCH[3]}"
+          BETA="${BASH_REMATCH[5]:-}"
+          BASE=$((MAJOR * 10000 + MINOR * 100 + PATCH))
+          if [ -n "$BETA" ]; then
+            VERSION_NAME="${MAJOR}.${MINOR}.${PATCH}-beta.${BETA}"
+            VERSION_CODE=$((BASE * 100 + BETA))
+          else
+            VERSION_NAME="${MAJOR}.${MINOR}.${PATCH}"
+            VERSION_CODE="$BASE"
+          fi
+          echo "versionName=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "versionCode=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "beta=$([ -n "$BETA" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Check signing secrets
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing GitHub secret $name. See README 'Release keystore' section."
+              exit 1
+            fi
+          done
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+
+      - name: Build all signed release variants
+        run: >-
+          ./gradlew
+          -PversionName=${{ steps.version.outputs.versionName }}
+          -PversionCode=${{ steps.version.outputs.versionCode }}
+          assembleLiteRelease assembleStandardRelease assembleProRelease assembleUniversalRelease
+          --stacktrace
+
+      - name: Collect APKs, checksums and update.json
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.versionName }}
+          VERSION_CODE: ${{ steps.version.outputs.versionCode }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-out
+          find app/build/outputs/apk -name '*.apk' -type f -exec cp {} release-out/ \;
+          cd release-out
+          python3 - <<'PY'
+          import hashlib, json, os
+
+          version_name = os.environ["VERSION_NAME"]
+          version_code = int(os.environ["VERSION_CODE"])
+          expected = {
+              "lite": f"SubNexa-{version_name}-lite-armeabi-v7a.apk",
+              "standard": f"SubNexa-{version_name}-standard-arm64-v8a.apk",
+              "pro": f"SubNexa-{version_name}-pro-arm64-v8a.apk",
+              "universal": f"SubNexa-{version_name}-universal.apk",
+          }
+          variants = {}
+          sums = []
+          for variant, filename in expected.items():
+              if not os.path.isfile(filename):
+                  raise SystemExit(f"Missing built APK: {filename}")
+              digest = hashlib.sha256()
+              with open(filename, "rb") as handle:
+                  for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                      digest.update(chunk)
+              sha = digest.hexdigest()
+              size = os.path.getsize(filename)
+              variants[variant] = {"file": filename, "sha256": sha, "size": size}
+              sums.append(f"{sha}  {filename}")
+          with open("SHA256SUMS.txt", "w", encoding="utf-8") as out:
+              out.write("\n".join(sums) + "\n")
+          update = {
+              "versionName": version_name,
+              "versionCode": version_code,
+              "minVersionCode": 10000,
+              "notes": "See release notes.",
+              "variants": variants,
+          }
+          with open("update.json", "w", encoding="utf-8") as out:
+              json.dump(update, out, indent=2, ensure_ascii=False)
+              out.write("\n")
+          PY
+
+      - name: Build release notes
+        run: |
+          set -euo pipefail
+          PREV=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
+          if [ -n "$PREV" ]; then
+            CHANGES=$(git log --pretty='- %s' "$PREV"..HEAD)
+          else
+            CHANGES=$(git log --pretty='- %s' -n 20)
+          fi
+          {
+            echo "## Changes"
+            echo "$CHANGES"
+            echo
+            echo "## Which APK should I install?"
+            echo "| Variant | Use when | ABI |"
+            echo "| --- | --- | --- |"
+            echo "| lite | Android 8+, 2-3 GB RAM, 32-bit chips | armeabi-v7a |"
+            echo "| standard | 4-6 GB RAM (default choice) | arm64-v8a |"
+            echo "| pro | 8 GB+ RAM, recent ARMv8.2 chips | arm64-v8a |"
+            echo "| universal | Unsure or testing | both |"
+            echo
+            echo "APKs install over each other; the app updates in place from GitHub Releases."
+          } > release-out/RELEASE_NOTES.md
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: SubNexa ${{ steps.version.outputs.versionName }}
+          body_path: release-out/RELEASE_NOTES.md
+          prerelease: ${{ steps.version.outputs.beta == 'true' }}
+          files: |
+            release-out/*.apk
+            release-out/SHA256SUMS.txt
+            release-out/update.json
+
+      - name: Remove temporary keystore
+        if: always()
+        run: rm -f "$KEYSTORE_PATH"

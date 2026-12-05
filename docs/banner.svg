@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="SubNexa subtitle editor">
+  <rect width="1280" height="640" fill="#0E0F17"/>
+  <circle cx="1040" cy="150" r="320" fill="#16182A"/>
+  <circle cx="180" cy="560" r="260" fill="#16182A"/>
+  <rect x="120" y="230" width="720" height="96" rx="24" fill="#8E99FF"/>
+  <rect x="120" y="360" width="580" height="96" rx="24" fill="#E8EAFF"/>
+  <rect x="900" y="170" width="8" height="360" rx="4" fill="#FF6B57"/>
+  <circle cx="904" cy="164" r="28" fill="#FF6B57"/>
+  <text x="120" y="560" font-family="sans-serif" font-size="104" font-weight="700" fill="#E8EAFF">SubNexa</text>
+  <text x="120" y="610" font-family="sans-serif" font-size="32" fill="#9AA0C8">Subtitles that stay on your device</text>
+</svg>
