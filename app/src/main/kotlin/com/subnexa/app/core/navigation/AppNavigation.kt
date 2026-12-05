@@ -17,7 +17,7 @@ object AppRoute {
 fun SubNexaNavHost(
     navController: NavHostController,
     modifier: Modifier = Modifier,
-    onOpenVideo: () -> Unit
+    onOpenProject: (Long) -> Unit
 ) {
     NavHost(
         navController = navController,
@@ -25,7 +25,7 @@ fun SubNexaNavHost(
         modifier = modifier
     ) {
         composable(AppRoute.LIBRARY) {
-            LibraryScreen(onOpenVideo = onOpenVideo)
+            LibraryScreen(onOpenProject = onOpenProject)
         }
     }
 }
