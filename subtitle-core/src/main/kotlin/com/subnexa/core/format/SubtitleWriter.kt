@@ -3,6 +3,7 @@ package com.subnexa.core.format
 import com.subnexa.core.model.Cue
 import com.subnexa.core.model.StyleSnapshot
 import com.subnexa.core.model.SubtitleDocument
+import com.subnexa.core.text.normalizeText
 import com.subnexa.core.text.withBom
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -38,7 +39,7 @@ object SubtitleWriter {
             if (index > 0) append("\n\n")
             append(index + 1).append('\n')
             append(formatSubRipTime(cue.startMs)).append(" --> ").append(formatSubRipTime(cue.endMs)).append('\n')
-            append(cue.text)
+            append(normalizeText(cue.text))
         }
     }
 
@@ -47,7 +48,7 @@ object SubtitleWriter {
         cues.forEachIndexed { index, cue ->
             if (index > 0) append("\n\n")
             append(formatWebVttTime(cue.startMs)).append(" --> ").append(formatWebVttTime(cue.endMs)).append('\n')
-            append(cue.text)
+            append(normalizeText(cue.text))
         }
     }
 
@@ -69,7 +70,7 @@ object SubtitleWriter {
         cues.forEach { cue ->
             append("Dialogue: 0,").append(formatAssTime(cue.startMs)).append(',')
                 .append(formatAssTime(cue.endMs)).append(",Default,,0,0,0,,")
-                .append(cue.text.replace("\n", "\\N")).append('\n')
+                .append(normalizeText(cue.text).replace("\n", "\\N")).append('\n')
         }
     }
 

@@ -48,8 +48,11 @@ object Windowing {
      */
     fun merge(groups: List<WindowCues>): List<com.subnexa.core.model.Cue> {
         val result = mutableListOf<com.subnexa.core.model.Cue>()
-        groups.forEach { group ->
-            val cutoff = group.windowStartMs + group.overlapMs / 2
+        groups.forEachIndexed { index, group ->
+            // The first window has no predecessor, so none of its cues are
+            // duplicates. Only later windows lose cues inside the overlap.
+            val cutoff = if (index == 0) Long.MIN_VALUE
+            else group.windowStartMs + group.overlapMs / 2
             group.cues.forEach { cue ->
                 val start = cue.startMs + group.windowStartMs
                 val end = cue.endMs + group.windowStartMs

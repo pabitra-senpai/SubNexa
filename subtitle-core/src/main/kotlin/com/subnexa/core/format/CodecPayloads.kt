@@ -20,7 +20,7 @@ object CodecPayloads {
         if (arrow >= 0) {
             val line = text.lineSequence().first { it.contains("-->") }
             val start = parseWebVttTime(line.substring(0, arrow))
-            val end = parseWebVttTime(line.substring(arrow + 3))
+            val end = parseWebVttTime(line.substring(arrow + 3).trim())
             val body = text.substringAfter('\n').trim()
             return DecodedSubtitleSample(normalizeBody(body), start, end, end?.minus(start ?: 0))
         }

@@ -72,7 +72,7 @@ object SubtitleParser {
                 return@forEach
             }
             val start = parseSubRipTime(line.substring(0, arrow))
-            val endText = line.substring(arrow + 3).substringBefore(' ')
+            val endText = line.substring(arrow + 3).trim().substringBefore(' ')
             val end = parseSubRipTime(endText)
             if (start == null || end == null || end <= start) {
                 warnings.add(ParseWarning(lineNumber, "Skipped a cue with malformed timing"))
@@ -91,7 +91,8 @@ object SubtitleParser {
             val timeIndex = lines.indexOfFirst { it.contains("-->") }
             if (timeIndex < 0) return@forEach
             val start = parseSubRipTime(lines[timeIndex].substring(0, lines[timeIndex].indexOf("-->")))
-            val endText = lines[timeIndex].substring(lines[timeIndex].indexOf("-->") + 3).substringBefore(' ')
+            val endText = lines[timeIndex].substring(lines[timeIndex].indexOf("-->") + 3)
+                .trim().substringBefore(' ')
             val end = parseSubRipTime(endText)
             if (start == null || end == null || end <= start) return@forEach
             val body = normalizeText(lines.drop(timeIndex + 1).joinToString("\n"))
@@ -123,7 +124,7 @@ object SubtitleParser {
                 return@forEach
             }
             val start = parseWebVttTime(line.substring(0, arrow))
-            val end = parseWebVttTime(line.substring(arrow + 3))
+            val end = parseWebVttTime(line.substring(arrow + 3).trim())
             if (start == null || end == null || end <= start) {
                 warnings.add(ParseWarning(lineNumber, "Skipped a cue with malformed timing"))
                 return@forEach
@@ -138,7 +139,7 @@ object SubtitleParser {
             val arrow = line.indexOf("-->")
             if (arrow >= 0) {
                 val start = parseWebVttTime(line.substring(0, arrow))
-                val end = parseWebVttTime(line.substring(arrow + 3))
+                val end = parseWebVttTime(line.substring(arrow + 3).trim())
                 if (start != null && end != null && end > start) timed.add(index to (start..end))
             }
         }

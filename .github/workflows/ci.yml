@@ -99,6 +99,7 @@ jobs:
           assembleProDebug
           assembleUniversalDebug
           --stacktrace
+          --continue
 
       - name: Upload debug APKs
         if: always()

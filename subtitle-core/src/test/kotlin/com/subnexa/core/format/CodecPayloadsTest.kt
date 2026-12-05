@@ -32,9 +32,10 @@ class CodecPayloadsTest {
 
     @Test
     fun `tx3g skips style atoms and reads text`() {
-        // total length = 2 + (style atom 2+4) + (text atom 2+5)
+        // total length includes the 2-byte header itself:
+        // 2 + (style atom 2+4) + (text atom 2+5) = 15
         val bytes = byteArrayOf(
-            0, 13,
+            0, 15,
             2, 4, 0, 1, 0, 2,
             1, 5, 'H'.code.toByte(), 'i'.code.toByte(), 0, '!'.code.toByte(), ' '.code.toByte()
         )

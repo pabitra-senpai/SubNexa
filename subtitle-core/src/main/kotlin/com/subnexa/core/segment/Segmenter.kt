@@ -64,7 +64,9 @@ object Segmenter {
 
     /** Splits text into sentence-aware chunks that fit the line budget. */
     internal fun splitText(text: String, options: SegmentationOptions): List<String> {
-        val budget = options.maxLineChars * options.maxLines
+        // Reserve one character per line separator; otherwise wrapping a CJK
+        // chunk produces maxLineChars*maxLines+1 characters and breaks the budget.
+        val budget = (options.maxLineChars * options.maxLines - (options.maxLines - 1)).coerceAtLeast(1)
         if (text.length <= budget) return listOf(text)
 
         val sentences = Regex("(?<=[.!?।။…])\\s+|(?<=[।။])\\s*")
