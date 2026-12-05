@@ -26,6 +26,7 @@ import com.subnexa.app.data.model.SubtitlePosition
 import com.subnexa.app.data.model.SubtitleStyle
 import com.subnexa.app.feature.timeline.TimelineMath
 import com.subnexa.core.model.Cue
+import com.subnexa.core.text.normalizeText
 
 /** Controls the Media3 player from Compose without the built-in controller UI. */
 interface PreviewController {
@@ -129,7 +130,7 @@ fun SubtitleOverlay(
                 shape = MaterialThemeShapes.small
             ) {
                 androidx.compose.material3.Text(
-                    text = cue.text,
+                    text = normalizeText(cue.text),
                     color = textColor,
                     fontSize = style.fontSizeSp.sp,
                     textAlign = when (style.alignment) {

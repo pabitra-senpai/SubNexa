@@ -11,7 +11,8 @@ class CodecPayloadsTest {
         val sample = CodecPayloads.parseWebVtt(bytes)
         assertEquals(1_000L, sample.startMs)
         assertEquals(3_500L, sample.endMs)
-        assertEquals("Hello", sample.text)
+        // Inline markup is preserved for lossless storage/export.
+        assertEquals("<i>Hello</i>", sample.text)
     }
 
     @Test

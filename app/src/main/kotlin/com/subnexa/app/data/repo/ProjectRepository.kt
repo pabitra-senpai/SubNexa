@@ -110,10 +110,11 @@ class ProjectRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun rename(id: Long, name: String) = withContext(dispatcher) {
+    override suspend fun rename(id: Long, name: String): Unit = withContext(dispatcher) {
         projectDao.findById(id)?.let { project ->
             projectDao.update(project.copy(name = name, updatedAt = System.currentTimeMillis()))
         }
+        Unit
     }
 
     override suspend fun duplicate(id: Long): Long? = withContext(dispatcher) {

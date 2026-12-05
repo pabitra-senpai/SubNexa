@@ -5,7 +5,7 @@ import com.subnexa.core.model.ParseResult
 import com.subnexa.core.model.ParseWarning
 import com.subnexa.core.model.StyleSnapshot
 import com.subnexa.core.model.SubtitleDocument
-import com.subnexa.core.text.normalizeText
+import com.subnexa.core.text.sanitizeText
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -95,7 +95,7 @@ object SubtitleParser {
                 .trim().substringBefore(' ')
             val end = parseSubRipTime(endText)
             if (start == null || end == null || end <= start) return@forEach
-            val body = normalizeText(lines.drop(timeIndex + 1).joinToString("\n"))
+            val body = sanitizeText(lines.drop(timeIndex + 1).joinToString("\n"))
             if (body.isNotBlank()) result.add(Cue(start, end, body, result.size))
         }
         if (result.isEmpty() && cues.isNotEmpty()) {
@@ -148,7 +148,7 @@ object SubtitleParser {
             val bodyLines = (lineIndex + 1 until endLine)
                 .map { lines[it] }
                 .takeWhile { it.isNotBlank() }
-            Cue(range.start, range.endInclusive, normalizeText(bodyLines.joinToString("\n")), i)
+            Cue(range.start, range.endInclusive, sanitizeText(bodyLines.joinToString("\n")), i)
         }.filter { it.text.isNotBlank() }
         skippableWarnings(skipping, warnings)
         return ParseResult(result, warnings)
@@ -206,7 +206,7 @@ object SubtitleParser {
                             val start = map["Start"]?.let { parseAssTime(it) } ?: return@forEach
                             val end = map["End"]?.let { parseAssTime(it) } ?: return@forEach
                             if (end <= start) return@forEach
-                            val body = normalizeText(map["Text"] ?: "")
+                            val body = sanitizeText(map["Text"] ?: "")
                             if (body.isNotBlank()) cues.add(Cue(start, end, body, cues.size))
                         }
                     }
@@ -220,7 +220,7 @@ object SubtitleParser {
     private fun fromLines(text: String, options: ParseOptions): ParseResult {
         var cursor = 0L
         val cues = text.lines().mapNotNull { line ->
-            val body = normalizeText(line)
+            val body = sanitizeText(line)
             if (body.isBlank()) null
             else {
                 val cue = Cue(cursor, cursor + options.autoSpacingMs, body)
@@ -233,7 +233,7 @@ object SubtitleParser {
 
     private fun parseJson(text: String): ParseResult {
         val document = json.decodeFromString<ProjectJson>(text)
-        val cues = document.cues.map { Cue(it.startMs, it.endMs, normalizeText(it.text), it.position) }
+        val cues = document.cues.map { Cue(it.startMs, it.endMs, sanitizeText(it.text), it.position) }
         return ParseResult(
             cues = cues,
             style = document.style?.let {

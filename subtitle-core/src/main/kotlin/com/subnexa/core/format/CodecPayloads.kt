@@ -95,7 +95,7 @@ object CodecPayloads {
         else -> parseWebVttTime(value)
     }
 
-    private fun normalizeBody(value: String): String = com.subnexa.core.text.normalizeText(value)
+    private fun normalizeBody(value: String): String = com.subnexa.core.text.sanitizeText(value)
 
     private fun u16(bytes: ByteArray, index: Int): Int =
         ((bytes[index].toInt() and 0xFF) shl 8) or (bytes[index + 1].toInt() and 0xFF)

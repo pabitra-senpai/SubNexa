@@ -2,13 +2,6 @@ package com.subnexa.app.data.media
 
 import android.content.Context
 import androidx.core.net.toUri
-import com.subnexa.app.BuildConfig
-import com.subnexa.core.format.CodecPayloads
-import com.subnexa.core.format.SubtitleParser
-import com.subnexa.core.model.Cue
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import androidx.media3.common.DataReader
 import androidx.media3.common.Format
 import androidx.media3.common.util.ParsableByteArray
@@ -16,12 +9,21 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.extractor.DefaultExtractorInput
 import androidx.media3.extractor.Extractor
+import androidx.media3.extractor.ExtractorInput
 import androidx.media3.extractor.ExtractorOutput
 import androidx.media3.extractor.PositionHolder
 import androidx.media3.extractor.SeekMap
 import androidx.media3.extractor.TrackOutput
 import androidx.media3.extractor.mp4.Mp4Extractor
 import androidx.media3.extractor.mkv.MatroskaExtractor
+import com.subnexa.app.BuildConfig
+import com.subnexa.core.format.CodecPayloads
+import com.subnexa.core.format.SubtitleFormat
+import com.subnexa.core.format.SubtitleParser
+import com.subnexa.core.model.Cue
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 
@@ -38,7 +40,7 @@ interface SubtitleTrackStrategy {
 }
 
 /** A raw sample with its container timestamp and decoded payload. */
-private data class Sample(
+internal data class Sample(
     val timeUs: Long,
     val text: String,
     val startMs: Long?,
@@ -46,7 +48,12 @@ private data class Sample(
     val durationMs: Long?
 )
 
-/** Converts samples to cues, preferring payload timing and falling back to the next sample time. */
+/**
+ * Converts samples to cues, preferring payload timing and falling back to the
+ * next sample time. Media3's TrackOutput.sampleMetadata supplies a timestamp
+ * and size but no duration, so durations are inferred here or come from the
+ * codec payload parsers. This is the F3 strategy contract.
+ */
 internal fun samplesToCues(samples: List<Sample>): List<Cue> {
     val sorted = samples.sortedBy { it.timeUs }
     return sorted.mapIndexed { index, sample ->
@@ -81,7 +88,7 @@ internal fun decodePayload(mime: String, bytes: ByteArray): List<Sample> {
         else -> listOf(
             Sample(
                 timeUs,
-                SubtitleParser.parse(bytes.toString(Charsets.UTF_8), com.subnexa.core.format.SubtitleFormat.TXT)
+                SubtitleParser.parse(bytes.toString(Charsets.UTF_8), SubtitleFormat.TXT)
                     .cues.joinToString("\n") { it.text },
                 null, null, null
             )
@@ -89,20 +96,32 @@ internal fun decodePayload(mime: String, bytes: ByteArray): List<Sample> {
     }
 }
 
-/** Strategy 1: Media3 extractors (Matroska/MP4) with sample timestamps. */
+/**
+ * Strategy 1: Media3 extractors (Matroska/MP4). Sample start times come from
+ * TrackOutput.sampleMetadata(timeUs, ...); durations come from inline payload
+ * timing when present, otherwise from the next sample time in [samplesToCues].
+ * Verified against Media3 1.11.1 sources: TrackOutput.sampleData(DataReader,
+ * Int, Boolean, Int), sampleData(ParsableByteArray, Int, Int), sampleMetadata(
+ * Long, Int, Int, Int, TrackOutput.CryptoData?), ExtractorOutput.track/endTracks/
+ * seekMap, Extractor.read(ExtractorInput, PositionHolder), RESULT_SEEK and
+ * DefaultExtractorInput(DataReader, Long, Long).
+ */
 class Media3SubtitleTrackReader @Inject constructor(
     @ApplicationContext private val context: Context
 ) : SubtitleTrackStrategy {
     override suspend fun read(uri: String, track: SubtitleTrackInfo, onProgress: (Float) -> Unit): ExtractedCues? =
         withContext(Dispatchers.IO) {
-            val dataSource = DefaultDataSource.Factory(context).createDataSource()
-            val dataSpec = DataSpec(uri.toUri())
-            val length = dataSource.open(dataSpec)
-            val input = DefaultExtractorInput(dataSource, dataSpec.position, length)
+            var dataSource = DefaultDataSource.Factory(context).createDataSource()
+            var dataSpec = DataSpec(uri.toUri())
+            var length = dataSource.open(dataSpec)
+            var input: ExtractorInput = DefaultExtractorInput(dataSource, dataSpec.position, length)
             val extractor = listOf(MatroskaExtractor(), Mp4Extractor()).firstOrNull { candidate ->
                 input.resetPeekPosition()
                 runCatching { candidate.sniff(input) }.getOrDefault(false)
-            } ?: return@withContext null
+            } ?: run {
+                dataSource.close()
+                return@withContext null
+            }
 
             val samples = mutableListOf<Sample>()
             val formats = mutableMapOf<Int, Format>()
@@ -111,19 +130,30 @@ class Media3SubtitleTrackReader @Inject constructor(
                     val buffer = ByteArrayOutputStream()
                     return object : TrackOutput {
                         override fun format(format: Format) { formats[id] = format }
-                        override fun sampleData(input: DataReader, length: Int, allowEndOfInput: Boolean): Int {
+
+                        override fun sampleData(
+                            input: DataReader,
+                            length: Int,
+                            allowEndOfInput: Boolean,
+                            sampleDataPart: Int
+                        ): Int {
                             val bytes = ByteArray(length)
                             val read = input.read(bytes, 0, length)
                             if (read > 0) buffer.write(bytes, 0, read)
                             return read
                         }
-                        override fun sampleData(data: ParsableByteArray, length: Int) {
-                            buffer.write(data.data, data.position(), length)
+
+                        override fun sampleData(data: ParsableByteArray, length: Int, sampleDataPart: Int) {
+                            buffer.write(data.data, data.position, length)
                             data.skipBytes(length)
                         }
+
                         override fun sampleMetadata(
-                            timeUs: Long, flags: Int, size: Int, offset: Int,
-                            cryptoData: androidx.media3.common.CryptoData?
+                            timeUs: Long,
+                            flags: Int,
+                            size: Int,
+                            offset: Int,
+                            cryptoData: TrackOutput.CryptoData?
                         ) {
                             val format = formats[id]
                             val mime = format?.sampleMimeType ?: track.mime
@@ -135,19 +165,29 @@ class Media3SubtitleTrackReader @Inject constructor(
                             buffer.reset()
                             onProgress(samples.size.coerceAtMost(100).toFloat() / 100f)
                         }
-                        override fun durationUs(durationUs: Long) = Unit
                     }
                 }
 
                 override fun endTracks() = Unit
                 override fun seekMap(seekMap: SeekMap) = Unit
             }
+
             try {
                 extractor.init(output)
                 val holder = PositionHolder()
                 while (true) {
                     when (extractor.read(input, holder)) {
-                        Extractor.RESULT_SEEK -> input.seek(holder.position)
+                        Extractor.RESULT_SEEK -> {
+                            // Media3 asks for a fresh input positioned elsewhere.
+                            dataSource.close()
+                            dataSource = DefaultDataSource.Factory(context).createDataSource()
+                            dataSpec = DataSpec.Builder()
+                                .setUri(uri.toUri())
+                                .setPosition(holder.position)
+                                .build()
+                            length = dataSource.open(dataSpec)
+                            input = DefaultExtractorInput(dataSource, holder.position, length)
+                        }
                         Extractor.RESULT_END_OF_INPUT -> break
                         else -> Unit
                     }

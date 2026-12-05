@@ -4,6 +4,7 @@ import com.subnexa.core.model.Cue
 import com.subnexa.core.segment.SegmentationOptions
 import com.subnexa.core.segment.Segmenter
 import com.subnexa.core.text.Normalizer
+import com.subnexa.core.text.normalizeText
 
 /** Kinds of inline warnings shown in the editor. */
 enum class IssueType {
@@ -29,13 +30,14 @@ object QualityChecker {
     fun check(cues: List<Cue>, maxCharsPerLine: Int = 42): List<QualityIssue> {
         val issues = mutableListOf<QualityIssue>()
         cues.forEachIndexed { index, cue ->
-            if (cue.text.isBlank()) issues.add(QualityIssue(index, IssueType.EMPTY, "Empty cue"))
-            val chars = cue.text.count { !it.isWhitespace() }
+            val visible = normalizeText(cue.text)
+            if (visible.isBlank()) issues.add(QualityIssue(index, IssueType.EMPTY, "Empty cue"))
+            val chars = visible.count { !it.isWhitespace() }
             val seconds = cue.durationMs / 1_000.0
             if (seconds > 0 && chars / seconds > 20.0) {
                 issues.add(QualityIssue(index, IssueType.READING_SPEED, "Reading speed over 20 characters per second"))
             }
-            cue.text.lines().forEach { line ->
+            visible.lines().forEach { line ->
                 if (line.length > maxCharsPerLine) {
                     issues.add(QualityIssue(index, IssueType.LONG_LINE, "Line longer than $maxCharsPerLine characters"))
                 }

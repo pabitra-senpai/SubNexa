@@ -2,7 +2,7 @@ package com.subnexa.core.segment
 
 import com.subnexa.core.model.Cue
 import com.subnexa.core.text.isCjk
-import com.subnexa.core.text.normalizeText
+import com.subnexa.core.text.sanitizeText
 import com.subnexa.core.text.usesSpaces
 
 /** Limits applied to generated and imported cues (F4). */
@@ -22,7 +22,7 @@ object Segmenter {
         var cursor = 0L
         cues.filter { it.text.isNotBlank() }.forEach { cue ->
             val start = maxOf(cursor, cue.startMs)
-            val chunks = splitText(normalizeText(cue.text), options)
+            val chunks = splitText(sanitizeText(cue.text), options)
             val weights = chunks.map { it.length.coerceAtLeast(1) }
             val total = weights.sum().toDouble()
             var chunkStart = start

@@ -25,7 +25,8 @@ class SubtitleFormatTest {
         """.trimIndent()
         val result = SubtitleParser.parse(input, SubtitleFormat.SRT)
         assertEquals(2, result.cues.size)
-        assertEquals("Hello world\nsecond line", result.cues[0].text)
+        // Basic inline markup is preserved for lossless storage/export.
+        assertEquals("Hello <i>world</i>\nsecond line", result.cues[0].text)
         assertEquals(1_200L, result.cues[0].startMs)
         assertEquals(4_500L, result.cues[0].endMs)
     }
@@ -85,7 +86,8 @@ class SubtitleFormatTest {
         """.trimIndent()
         val result = SubtitleParser.parse(input, SubtitleFormat.ASS)
         assertEquals(2, result.cues.size)
-        assertEquals("Hello\nworld", result.cues[0].text)
+        // ASS italic overrides map to <i> for lossless storage/export.
+        assertEquals("<i>Hello</i>\nworld", result.cues[0].text)
         assertEquals("Another, with comma", result.cues[1].text)
         assertEquals(1_200L, result.cues[0].startMs)
         assertTrue(result.style != null)
