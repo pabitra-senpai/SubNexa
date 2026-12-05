@@ -1,10 +1,14 @@
 [versions]
 # Toolchain: mutually compatible set. Gradle 9.3.1 (wrapper) + AGP 9.3.1 +
-# Kotlin 2.3.21 + KSP 2.3.15 + NDK 27.2.12479018 + Compose compiler 2.3.21.
+# Kotlin 2.3.21 + KSP 2.3.15 + Compose compiler 2.3.21.
+# These four entries are the single source of truth for CI/Release SDK installs:
+# the workflows read them from this file, and Gradle reads the same values here.
 agp = "9.3.1"
 kotlin = "2.3.21"
 ksp = "2.3.15"
 ndk = "27.2.12479018"
+buildTools = "36.0.0"
+cmake = "3.22.1"
 compileSdk = "36"
 minSdk = "26"
 targetSdk = "36"

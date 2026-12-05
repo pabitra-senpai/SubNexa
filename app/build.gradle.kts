@@ -18,6 +18,7 @@ val keystorePath: String? = System.getenv("KEYSTORE_PATH")
 android {
     namespace = "com.subnexa.app"
     compileSdk = libs.versions.compileSdk.get().toInt()
+    buildToolsVersion = libs.versions.buildTools.get()
     ndkVersion = libs.versions.ndk.get()
 
     defaultConfig {
