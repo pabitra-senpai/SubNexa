@@ -2,8 +2,16 @@ package com.subnexa.app.feature.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.subnexa.app.data.db.CueEntity
+import com.subnexa.app.data.db.SourceType
+import com.subnexa.app.data.media.CompositeSubtitleTrackReader
+import com.subnexa.app.data.media.SubtitleFileReader
+import com.subnexa.app.data.media.SubtitleTrackInfo
+import com.subnexa.app.data.media.TrackScanState
+import com.subnexa.app.data.media.TrackScanner
 import com.subnexa.app.data.prefs.AppSettings
 import com.subnexa.app.data.prefs.SettingsDataStore
+import com.subnexa.app.data.repo.CueRepository
 import com.subnexa.app.data.repo.DeletedProject
 import com.subnexa.app.data.repo.ProjectRepository
 import com.subnexa.app.data.repo.ProjectSort
@@ -38,15 +46,24 @@ data class LibraryUiState(
     val needsRelink: Set<Long> = emptySet(),
     val pendingUndo: DeletedProject? = null,
     val renameTarget: Long? = null,
-    val renameText: String = ""
+    val renameText: String = "",
+    val scanState: TrackScanState? = null,
+    val trackPickerUri: String? = null,
+    val extractionProgress: Float = 0f,
+    val trackMessage: String? = null,
+    val trackCounts: Map<Int, Int> = emptyMap()
 )
 
 /** Project CRUD and sorting for the library screen. */
 @HiltViewModel
 class LibraryViewModel @Inject constructor(
     private val repository: ProjectRepository,
+    private val cueRepository: CueRepository,
     private val settings: SettingsDataStore,
-    private val access: VideoAccessChecker
+    private val access: VideoAccessChecker,
+    private val trackScanner: TrackScanner,
+    private val trackReader: CompositeSubtitleTrackReader,
+    private val subtitleFiles: SubtitleFileReader
 ) : ViewModel() {
 
     private val sort = settings.settings.map { it.sort }.stateIn(
@@ -83,11 +100,115 @@ class LibraryViewModel @Inject constructor(
         viewModelScope.launch { settings.setSort(option) }
     }
 
+    /** Scans tracks first; text tracks open the picker, other videos open the editor directly. */
     fun openVideo(videoUri: String) {
         viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(scanState = TrackScanState.Scanning, trackPickerUri = videoUri)
+            val scan = withContext(Dispatchers.IO) { trackScanner.scan(videoUri) }
+            val textTracks = (scan as? TrackScanState.Found)?.tracks?.filter { it.isText && !it.isCe }
+            if (!textTracks.isNullOrEmpty()) {
+                _uiState.value = _uiState.value.copy(scanState = scan)
+                return@launch
+            }
+            _uiState.value = _uiState.value.copy(scanState = null, trackPickerUri = null)
             val id = repository.create(videoUri)
             _events.tryEmit(LibraryEvent.OpenEditor(id))
         }
+    }
+
+    /** Quick count for one track, shown in the picker row. */
+    fun estimateCues(track: SubtitleTrackInfo) {
+        val uri = _uiState.value.trackPickerUri ?: return
+        if (_uiState.value.trackCounts.containsKey(track.index)) return
+        viewModelScope.launch {
+            val count = withContext(Dispatchers.IO) {
+                runCatching { trackReader.read(uri, track) {} }.getOrNull()?.cues?.size ?: 0
+            }
+            _uiState.value = _uiState.value.copy(
+                trackCounts = _uiState.value.trackCounts + (track.index to count)
+            )
+        }
+    }
+
+    /** Extracts the chosen embedded track into a new project. */
+    fun useTrack(track: SubtitleTrackInfo) {
+        val uri = _uiState.value.trackPickerUri ?: return
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(trackMessage = "Extracting subtitles")
+            val extracted = withContext(Dispatchers.IO) {
+                trackReader.read(uri, track) { progress ->
+                    _uiState.value = _uiState.value.copy(extractionProgress = progress)
+                }
+            }
+            if (extracted == null || extracted.cues.isEmpty()) {
+                _uiState.value = _uiState.value.copy(
+                    trackMessage = "This track could not be extracted. Try another track or import a file."
+                )
+                return@launch
+            }
+            val id = repository.create(uri, SourceType.EMBEDDED)
+            withContext(Dispatchers.IO) {
+                repository.updateProject(repository.get(id)!!.copy(language = track.language))
+                cueRepository.replace(
+                    id,
+                    extracted.cues.mapIndexed { index, cue ->
+                        CueEntity(projectId = id, position = index, startMs = cue.startMs, endMs = cue.endMs, text = cue.text)
+                    }
+                )
+            }
+            _uiState.value = _uiState.value.copy(
+                scanState = null, trackPickerUri = null, extractionProgress = 0f, trackMessage = null
+            )
+            _events.tryEmit(LibraryEvent.OpenEditor(id))
+        }
+    }
+
+    /** Closes the picker so the person can choose a subtitle file instead. */
+    fun importFileInstead() {
+        _uiState.value = _uiState.value.copy(scanState = null, trackMessage = null)
+    }
+
+    /** Creates a project from a subtitle file chosen during the track picker flow. */
+    fun importIntoNewProject(uri: String) {
+        val videoUri = _uiState.value.trackPickerUri ?: return
+        viewModelScope.launch {
+            val imported = withContext(Dispatchers.IO) {
+                runCatching { subtitleFiles.read(uri) }.getOrNull()
+            }
+            if (imported == null || imported.result.cues.isEmpty()) {
+                _uiState.value = _uiState.value.copy(trackMessage = "That file has no usable cues.")
+                return@launch
+            }
+            val id = repository.create(videoUri, SourceType.IMPORTED)
+            withContext(Dispatchers.IO) {
+                cueRepository.replace(
+                    id,
+                    imported.result.cues.mapIndexed { index, cue ->
+                        CueEntity(
+                            projectId = id, position = index,
+                            startMs = cue.startMs, endMs = cue.endMs, text = cue.text
+                        )
+                    }
+                )
+            }
+            _uiState.value = _uiState.value.copy(
+                scanState = null, trackPickerUri = null, trackMessage = null
+            )
+            _events.tryEmit(LibraryEvent.OpenEditor(id))
+        }
+    }
+
+    /** Phase 7 replacement path: Whisper setup. */
+    fun whisperInstead() {
+        _uiState.value = _uiState.value.copy(
+            scanState = null,
+            trackMessage = "Whisper setup is added in Phase 7. You can import a subtitle file now."
+        )
+    }
+
+    /** Dismisses the informational message. */
+    fun dismissTrackMessage() {
+        _uiState.value = _uiState.value.copy(trackMessage = null)
     }
 
     fun createManual(name: String) {

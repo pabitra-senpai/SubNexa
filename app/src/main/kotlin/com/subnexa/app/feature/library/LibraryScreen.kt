@@ -106,6 +106,10 @@ fun LibraryScreen(
         )
     }
 
+    val subtitleLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> if (uri != null) viewModel.importIntoNewProject(uri.toString()) }
+
     val relinkLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
@@ -123,6 +127,27 @@ fun LibraryScreen(
                 is LibraryEvent.OpenEditor -> onOpenProject(event.projectId)
             }
         }
+    }
+
+    val scan = state.scanState
+    if (scan != null && scan !is com.subnexa.app.data.media.TrackScanState.Scanning) {
+        TrackPickerSheet(
+            scan = scan,
+            counts = state.trackCounts,
+            progress = state.extractionProgress,
+            onEstimate = viewModel::estimateCues,
+            onUse = viewModel::useTrack,
+            onImportFile = {
+                viewModel.importFileInstead()
+                subtitleLauncher.launch(SUBTITLE_MIMES)
+            },
+            onWhisper = viewModel::whisperInstead,
+            onDismiss = viewModel::importFileInstead
+        )
+    }
+    val trackMessage = state.trackMessage
+    if (trackMessage != null) {
+        TrackMessageDialog(trackMessage, viewModel::dismissTrackMessage)
     }
 
     if (state.renameTarget != null) {
@@ -370,6 +395,10 @@ internal fun formatDuration(durationMs: Long): String {
         "%02d:%02d".format(minutes, seconds)
     }
 }
+
+private val SUBTITLE_MIMES = arrayOf(
+    "application/x-subrip", "text/vtt", "text/plain", "application/json", "text/*", "*/*"
+)
 
 private fun persistReadPermission(context: Context, uri: Uri) {
     try {

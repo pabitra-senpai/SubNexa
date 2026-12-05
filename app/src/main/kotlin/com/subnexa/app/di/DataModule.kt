@@ -9,8 +9,10 @@ import com.subnexa.app.data.media.AndroidVideoAccessChecker
 import com.subnexa.app.data.media.AndroidVideoMetadataReader
 import com.subnexa.app.data.media.AndroidSubtitleFileReader
 import com.subnexa.app.data.media.MediaThumbnailer
+import com.subnexa.app.data.media.MediaExtractorTrackScanner
 import com.subnexa.app.data.media.SubtitleFileReader
 import com.subnexa.app.data.media.ThumbnailSource
+import com.subnexa.app.data.media.TrackScanner
 import com.subnexa.app.data.media.WaveformExtractor
 import com.subnexa.app.data.media.WaveformSource
 import com.subnexa.app.data.media.VideoMetadataReader
@@ -68,6 +70,10 @@ abstract class DataBindings {
     @Binds
     @Singleton
     abstract fun bindWaveformSource(impl: WaveformExtractor): WaveformSource
+
+    @Binds
+    @Singleton
+    abstract fun bindTrackScanner(impl: MediaExtractorTrackScanner): TrackScanner
 
     @Binds
     @Singleton

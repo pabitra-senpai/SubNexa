@@ -71,6 +71,16 @@
     <string name="action_done">Done</string>
     <string name="video_selected">Video selected: %1$s</string>
     <string name="error_generic">Something went wrong. Try again.</string>
+    <string name="track_picker_title">Subtitles in this video</string>
+    <string name="track_row">%1$s · %2$s · %3$d cues</string>
+    <string name="track_unknown_language">Unknown language</string>
+    <string name="track_flags">Default: %1$s · Forced: %2$s</string>
+    <string name="track_image_note">%1$d image subtitle track(s) found. These are pictures, not text; use Whisper to read the speech.</string>
+    <string name="track_ce_note">%1$d CEA-608/708 track(s) detected inside the video stream. Extraction is not supported in v1.</string>
+    <string name="track_use">Use this track</string>
+    <string name="track_import_file">Import a subtitle file instead</string>
+    <string name="track_whisper">Transcribe with Whisper instead</string>
+    <string name="track_message_title">Subtitle tracks</string>
     <string name="intro_1_title">Open any video</string>
     <string name="intro_1_body">SubNexa reads subtitle tracks from your videos and keeps everything on your device.</string>
     <string name="intro_2_title">Subtitles found automatically</string>
