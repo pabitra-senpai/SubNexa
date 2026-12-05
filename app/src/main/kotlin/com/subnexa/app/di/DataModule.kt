@@ -7,7 +7,9 @@ import com.subnexa.app.data.db.ProjectDao
 import com.subnexa.app.data.db.SubNexaDatabase
 import com.subnexa.app.data.media.AndroidVideoAccessChecker
 import com.subnexa.app.data.media.AndroidVideoMetadataReader
+import com.subnexa.app.data.media.AndroidSubtitleFileReader
 import com.subnexa.app.data.media.MediaThumbnailer
+import com.subnexa.app.data.media.SubtitleFileReader
 import com.subnexa.app.data.media.ThumbnailSource
 import com.subnexa.app.data.media.VideoMetadataReader
 import com.subnexa.app.data.repo.CueRepository
@@ -56,6 +58,10 @@ abstract class DataBindings {
     @Binds
     @Singleton
     abstract fun bindVideoAccess(impl: AndroidVideoAccessChecker): VideoAccessChecker
+
+    @Binds
+    @Singleton
+    abstract fun bindSubtitleFileReader(impl: AndroidSubtitleFileReader): SubtitleFileReader
 
     @Binds
     @Singleton
