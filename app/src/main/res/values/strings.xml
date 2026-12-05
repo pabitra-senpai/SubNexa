@@ -171,7 +171,7 @@
     <string name="update_progress">%1$d%%</string>
     <string name="update_verifying">Verifying the download…</string>
     <string name="update_ready">Ready to install</string>
-    <string name="update_ready_body">The APK matches this app's signing key. Android will ask you to confirm the install.</string>
+    <string name="update_ready_body">The APK matches this app\'s signing key. Android will ask you to confirm the install.</string>
     <string name="update_install">Install update</string>
     <string name="update_permission_title">Allow installs from SubNexa</string>
     <string name="update_permission_body">Android needs your permission before an app can install an update. Open the setting, allow SubNexa, then return and tap Install again.</string>
