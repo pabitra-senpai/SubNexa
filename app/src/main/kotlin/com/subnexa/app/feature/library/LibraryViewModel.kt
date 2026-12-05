@@ -51,7 +51,8 @@ data class LibraryUiState(
     val trackPickerUri: String? = null,
     val extractionProgress: Float = 0f,
     val trackMessage: String? = null,
-    val trackCounts: Map<Int, Int> = emptyMap()
+    val trackCounts: Map<Int, Int> = emptyMap(),
+    val whisperSetupUri: String? = null
 )
 
 /** Project CRUD and sorting for the library screen. */
@@ -110,10 +111,31 @@ class LibraryViewModel @Inject constructor(
                 _uiState.value = _uiState.value.copy(scanState = scan)
                 return@launch
             }
-            _uiState.value = _uiState.value.copy(scanState = null, trackPickerUri = null)
-            val id = repository.create(videoUri)
+            _uiState.value = _uiState.value.copy(
+                scanState = null, trackPickerUri = null, whisperSetupUri = videoUri
+            )
+        }
+    }
+
+    /** Creates a project without transcription when the person skips Whisper setup. */
+    fun skipWhisperSetup() {
+        val uri = _uiState.value.whisperSetupUri ?: return
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(whisperSetupUri = null)
+            val id = repository.create(uri)
             _events.tryEmit(LibraryEvent.OpenEditor(id))
         }
+    }
+
+    /** Navigates to an existing project, used after transcription starts. */
+    fun openExistingProject(id: Long) {
+        _uiState.value = _uiState.value.copy(whisperSetupUri = null)
+        _events.tryEmit(LibraryEvent.OpenEditor(id))
+    }
+
+    /** Clears the Whisper setup sheet without creating a project. */
+    fun dismissWhisperSetup() {
+        _uiState.value = _uiState.value.copy(whisperSetupUri = null)
     }
 
     /** Quick count for one track, shown in the picker row. */

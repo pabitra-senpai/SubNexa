@@ -44,6 +44,7 @@ private class FakeProjectDao(private val store: FakeStore) : ProjectDao {
     override fun observeAll(): Flow<List<ProjectEntity>> = store.projectsFlow
     override fun observeCueCounts(): Flow<List<ProjectCueCount>> = store.countsFlow
     override suspend fun findById(id: Long): ProjectEntity? = store.projects.find { it.id == id }
+    override suspend fun findByVideoUri(uri: String): ProjectEntity? = store.projects.find { it.videoUri == uri }
     override suspend fun all(): List<ProjectEntity> = store.projects.toList()
     override suspend fun insert(project: ProjectEntity): Long {
         val id = store.nextProjectId++

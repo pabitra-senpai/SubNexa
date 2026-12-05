@@ -35,6 +35,7 @@ interface VideoAccessChecker {
 interface ProjectRepository {
     fun observeProjects(sort: ProjectSort): Flow<List<ProjectSummary>>
     suspend fun get(id: Long): ProjectEntity?
+    suspend fun getByVideoUri(uri: String): ProjectEntity?
     suspend fun create(videoUri: String, source: SourceType = SourceType.MANUAL, name: String? = null): Long
     suspend fun createManual(name: String, durationMs: Long = 0L): Long
     suspend fun rename(id: Long, name: String)
@@ -70,6 +71,10 @@ class ProjectRepositoryImpl @Inject constructor(
         }
 
     override suspend fun get(id: Long): ProjectEntity? = withContext(dispatcher) { projectDao.findById(id) }
+
+    override suspend fun getByVideoUri(uri: String): ProjectEntity? = withContext(dispatcher) {
+        projectDao.findByVideoUri(uri)
+    }
 
     override suspend fun create(videoUri: String, source: SourceType, name: String?): Long = withContext(dispatcher) {
         val info: VideoInfo = metadata.read(videoUri)

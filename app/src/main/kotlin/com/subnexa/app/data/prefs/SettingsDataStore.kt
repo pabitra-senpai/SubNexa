@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.subnexa.app.core.designsystem.ThemeMode
@@ -38,6 +39,7 @@ private object Keys {
     val MODEL = stringPreferencesKey("default_model")
     val LANGUAGE = stringPreferencesKey("language")
     val CHANNEL = stringPreferencesKey("update_channel")
+    val INTERRUPTED = intPreferencesKey(SettingsDataStore.INTERRUPTED_WINDOW_KEY)
 }
 
 /** Persists settings and model/update state without a database. */
@@ -70,6 +72,12 @@ class SettingsDataStore @Inject constructor(@ApplicationContext private val cont
     suspend fun setDefaultModel(id: String) = edit { it[Keys.MODEL] = id }
     suspend fun setLanguage(code: String) = edit { it[Keys.LANGUAGE] = code }
     suspend fun setUpdateChannel(channel: String) = edit { it[Keys.CHANNEL] = channel }
+
+    /** Number of completed windows from an interrupted transcription. */
+    val interruptedWindow: Flow<Int> = context.settingsDataStore.data.map { it[Keys.INTERRUPTED] ?: 0 }
+
+    suspend fun setInterruptedWindow(index: Int) = edit { it[Keys.INTERRUPTED] = index }
+    suspend fun clearInterruptedWindow() = edit { it.remove(Keys.INTERRUPTED) }
 
     companion object {
         const val SKIPPED_VERSION_KEY = "skipped_version"

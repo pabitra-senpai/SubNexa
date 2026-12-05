@@ -25,6 +25,9 @@ interface ProjectDao {
     @Query("SELECT * FROM projects WHERE id = :id")
     suspend fun findById(id: Long): ProjectEntity?
 
+    @Query("SELECT * FROM projects WHERE videoUri = :uri ORDER BY updatedAt DESC LIMIT 1")
+    suspend fun findByVideoUri(uri: String): ProjectEntity?
+
     @Query("SELECT * FROM projects ORDER BY updatedAt DESC")
     suspend fun all(): List<ProjectEntity>
 

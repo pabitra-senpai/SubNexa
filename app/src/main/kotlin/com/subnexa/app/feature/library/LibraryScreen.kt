@@ -63,6 +63,7 @@ import com.subnexa.app.core.designsystem.SubNexaFab
 import com.subnexa.app.core.designsystem.SubNexaIcons
 import com.subnexa.app.core.designsystem.SubNexaPrimaryButton
 import com.subnexa.app.core.designsystem.SubNexaTopBar
+import com.subnexa.app.feature.transcribe.WhisperSetupSheet
 import com.subnexa.app.core.designsystem.TimecodeText
 import com.subnexa.app.data.repo.ProjectSort
 import com.subnexa.app.data.repo.ProjectSummary
@@ -130,6 +131,14 @@ fun LibraryScreen(
         }
     }
 
+    val whisperUri = state.whisperSetupUri
+    if (whisperUri != null) {
+        WhisperSetupSheet(
+            videoUri = whisperUri,
+            onDismiss = viewModel::dismissWhisperSetup,
+            onStarted = viewModel::openExistingProject
+        )
+    }
     val scan = state.scanState
     if (scan != null && scan !is com.subnexa.app.data.media.TrackScanState.Scanning) {
         TrackPickerSheet(
