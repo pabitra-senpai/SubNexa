@@ -16,6 +16,7 @@ set(WHISPER_SOURCES
 )
 
 find_library(LOG_LIB log)
+find_package(Threads REQUIRED)
 
 include(FetchContent)
 FetchContent_Declare(ggml SOURCE_DIR ${WHISPER_LIB_DIR}/ggml)
@@ -30,8 +31,18 @@ include_directories(${WHISPER_LIB_DIR}/ggml/src/ggml-cpu)
 
 function(subnexa_whisper_library target_name isa_flags)
     add_library(${target_name} SHARED ${WHISPER_SOURCES})
-    target_link_libraries(${target_name} ${LOG_LIB} android ggml)
-    target_compile_definitions(${target_name} PRIVATE GGML_USE_CPU)
+    target_link_libraries(${target_name} ${LOG_LIB} android ggml Threads::Threads)
+    # whisper.cpp's own CMake sets these. We compile its sources directly so
+    # the two ISA variants can be built from one tree; provide the same values
+    # from upstream: CMakeLists.txt lines 6-21 (version, dev build OFF for a
+    # release tag), line 216 (WHISPER_VERSION define) and src/CMakeLists.txt
+    # lines 254-259 (WHISPER_SHARED / WHISPER_BUILD for shared libraries).
+    target_compile_definitions(${target_name} PRIVATE
+        GGML_USE_CPU
+        WHISPER_VERSION="1.9.6"
+        WHISPER_SHARED
+        WHISPER_BUILD
+    )
     # 16 KB page-size compatibility (Android 15+ requirement for arm64).
     target_link_options(${target_name} PRIVATE "-Wl,-z,max-page-size=16384")
     if(NOT "${isa_flags}" STREQUAL "")

@@ -9,7 +9,7 @@ import com.subnexa.app.data.prefs.SettingsDataStore
 import com.subnexa.app.di.IoDispatcher
 import com.subnexa.app.di.UpdateDownloader
 import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.android.qualifiers.ApplicationScope
+import com.subnexa.app.di.ApplicationScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow

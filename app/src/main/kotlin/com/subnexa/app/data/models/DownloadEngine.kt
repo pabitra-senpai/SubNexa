@@ -2,7 +2,7 @@ package com.subnexa.app.data.models
 
 import com.subnexa.app.di.DownloadClient
 import com.subnexa.app.di.IoDispatcher
-import dagger.hilt.android.qualifiers.ApplicationScope
+import com.subnexa.app.di.ApplicationScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineDispatcher

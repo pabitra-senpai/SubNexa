@@ -3,8 +3,9 @@ package com.subnexa.app.di
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationScope
 import dagger.hilt.components.SingletonComponent
+import com.subnexa.engine.whisper.WhisperEngine
+import com.subnexa.engine.whisper.WhisperEngineImpl
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +18,11 @@ import javax.inject.Singleton
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class IoDispatcher
+
+/** Hilt has no ApplicationScope qualifier; define our own for the app CoroutineScope. */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class ApplicationScope
 
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
@@ -62,4 +68,8 @@ object AppModule {
         @ApplicationScope scope: CoroutineScope
     ): com.subnexa.app.data.models.DownloadEngine =
         com.subnexa.app.data.models.DownloadEngine(client, dispatcher, scope)
+
+    @Provides
+    @Singleton
+    fun provideWhisperEngine(): WhisperEngine = WhisperEngineImpl()
 }

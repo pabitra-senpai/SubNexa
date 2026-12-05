@@ -54,7 +54,7 @@ class SegmenterTest {
     @Test
     fun `wrap lines respects limits`() {
         val wrapped = Segmenter.wrapLines("one two three four five six seven eight", 12, 2)
-        assertTrue(wrapped.lineCount() <= 2)
+        assertTrue(wrapped.lines().size <= 2)
         assertTrue(wrapped.lines().all { it.length <= 12 })
     }
 }

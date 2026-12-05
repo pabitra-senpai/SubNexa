@@ -5,6 +5,8 @@ import androidx.room.Room
 import com.subnexa.app.data.db.CueDao
 import com.subnexa.app.data.db.ProjectDao
 import com.subnexa.app.data.db.SubNexaDatabase
+import com.subnexa.app.data.media.AudioDecoder
+import com.subnexa.app.data.media.AudioSource
 import com.subnexa.app.data.media.AndroidVideoAccessChecker
 import com.subnexa.app.data.media.AndroidVideoMetadataReader
 import com.subnexa.app.data.media.AndroidSubtitleFileReader
@@ -53,6 +55,10 @@ object DataModule {
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class DataBindings {
+    @Binds
+    @Singleton
+    abstract fun bindAudioSource(impl: AudioDecoder): AudioSource
+
     @Binds
     @Singleton
     abstract fun bindThumbnailSource(impl: MediaThumbnailer): ThumbnailSource

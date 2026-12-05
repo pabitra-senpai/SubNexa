@@ -26,7 +26,7 @@ class AudioPipelineTest {
     @Test
     fun `tone stays at the same frequency after resampling`() {
         val rate = 8_000
-        val input = ShortArray(rate) { (sin(2 * PI * 440 * it / rate) * 20000).toShort() }
+        val input = ShortArray(rate) { (sin(2 * PI * 440 * it / rate) * 20000).toInt().toShort() }
         val output = Resampler.resample(input, rate, 16_000)
         val crossings = (1 until output.size).count { output[it - 1] < 0 && output[it] >= 0 }
         assertTrue(crossings in 430..450)
