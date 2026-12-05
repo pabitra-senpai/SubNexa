@@ -2,11 +2,22 @@ package com.subnexa.app
 
 import android.app.Application
 import android.os.StrictMode
+import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.Configuration
 import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
 
-/** Application entry point. StrictMode is enabled in debug builds (F-7). */
+/** Application entry point with StrictMode (debug) and Hilt WorkManager wiring. */
 @HiltAndroidApp
-class SubNexaApplication : Application() {
+class SubNexaApplication : Application(), Configuration.Provider {
+    @Inject
+    lateinit var workerFactory: HiltWorkerFactory
+
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder()
+            .setWorkerFactory(workerFactory)
+            .build()
+
     override fun onCreate() {
         super.onCreate()
         if (BuildConfig.DEBUG) {

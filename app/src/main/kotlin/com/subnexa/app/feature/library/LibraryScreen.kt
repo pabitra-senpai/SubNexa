@@ -75,6 +75,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun LibraryScreen(
     onOpenProject: (Long) -> Unit,
+    onOpenModels: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val viewModel: LibraryViewModel = hiltViewModel()
@@ -182,6 +183,12 @@ fun LibraryScreen(
             SubNexaTopBar(
                 title = stringResource(R.string.library_title),
                 actions = {
+                    androidx.compose.material3.IconButton(onClick = onOpenModels) {
+                        androidx.compose.material3.Icon(
+                            SubNexaIcons.Storage,
+                            contentDescription = stringResource(R.string.models_title)
+                        )
+                    }
                     Box {
                         IconButton(onClick = { sortExpanded = true }) {
                             Icon(

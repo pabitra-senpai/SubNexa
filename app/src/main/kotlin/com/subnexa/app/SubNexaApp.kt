@@ -37,7 +37,8 @@ fun SubNexaApp(modifier: Modifier = Modifier) {
             SubNexaNavHost(
                 navController = navController,
                 modifier = Modifier.padding(padding),
-                onOpenProject = { id -> navController.navigate(AppRoute.editor(id)) }
+                onOpenProject = { id -> navController.navigate(AppRoute.editor(id)) },
+                onOpenModels = { navController.navigate(AppRoute.MODELS) }
             )
         }
 

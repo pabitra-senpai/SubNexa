@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-05",
+  "models": [
+    {
+      "id": "tiny-q5_1",
+      "name": "Tiny (q5)",
+      "fileName": "ggml-tiny-q5_1.bin",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny-q5_1.bin",
+      "sizeBytes": 32152673,
+      "sha256": "818710568da3ca15689e31a743197b520007872ff9576237bda97bd1b469c3d7",
+      "minRamMb": 2048,
+      "quality": "low",
+      "speed": "fastest",
+      "tier": "lite",
+      "notes": "Fastest model. Weak for low-resource languages."
+    },
+    {
+      "id": "base-q5_1",
+      "name": "Base (q5)",
+      "fileName": "ggml-base-q5_1.bin",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin",
+      "sizeBytes": 59707625,
+      "sha256": "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898",
+      "minRamMb": 2048,
+      "quality": "basic",
+      "speed": "fast",
+      "tier": "lite",
+      "notes": "Good for short clear clips; limited accuracy."
+    },
+    {
+      "id": "small-q5_1",
+      "name": "Small (q5)",
+      "fileName": "ggml-small-q5_1.bin",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin",
+      "sizeBytes": 190085487,
+      "sha256": "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb",
+      "minRamMb": 3072,
+      "quality": "good",
+      "speed": "medium",
+      "tier": "standard",
+      "notes": "Recommended starting point for most languages."
+    },
+    {
+      "id": "small",
+      "name": "Small",
+      "fileName": "ggml-small.bin",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin",
+      "sizeBytes": 487601967,
+      "sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
+      "minRamMb": 4096,
+      "quality": "good",
+      "speed": "medium",
+      "tier": "standard",
+      "notes": "Unquantized small model; higher fidelity than q5."
+    },
+    {
+      "id": "medium-q5_0",
+      "name": "Medium (q5)",
+      "fileName": "ggml-medium-q5_0.bin",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-medium-q5_0.bin",
+      "sizeBytes": 539212467,
+      "sha256": "19fea4b380c3a618ec4723c3eef2eb785ffba0d0538cf43f8f235e7b3b34220f",
+      "minRamMb": 6144,
+      "quality": "high",
+      "speed": "slow",
+      "tier": "pro",
+      "notes": "Better for accents and noisy audio; needs more RAM."
+    },
+    {
+      "id": "large-v3-turbo-q5_0",
+      "name": "Large v3 Turbo (q5)",
+      "fileName": "ggml-large-v3-turbo-q5_0.bin",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin",
+      "sizeBytes": 574041195,
+      "sha256": "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
+      "minRamMb": 8192,
+      "quality": "highest",
+      "speed": "medium",
+      "tier": "pro",
+      "notes": "Best accuracy on recent 8 GB+ phones."
+    }
+  ]
+}

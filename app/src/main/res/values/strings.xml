@@ -71,6 +71,17 @@
     <string name="action_done">Done</string>
     <string name="video_selected">Video selected: %1$s</string>
     <string name="error_generic">Something went wrong. Try again.</string>
+    <string name="models_title">Models</string>
+    <string name="models_wifi_only">Download over Wi-Fi only</string>
+    <string name="models_storage_used">Storage used: %1$d MB</string>
+    <string name="models_size">%1$d MB</string>
+    <string name="models_recommended">Recommended for this phone</string>
+    <string name="models_tier_warning">Not included in your variant; download allowed with a warning</string>
+    <string name="models_get">Get</string>
+    <string name="models_import_file">Import model file</string>
+    <string name="download_channel_name">Downloads</string>
+    <string name="download_notification_title">Downloading a model</string>
+    <string name="download_notification_body">Preparing download</string>
     <string name="track_picker_title">Subtitles in this video</string>
     <string name="track_row">%1$s · %2$s · %3$d cues</string>
     <string name="track_unknown_language">Unknown language</string>
