@@ -47,7 +47,7 @@ object Resampler {
         return ShortArray(frames) { frame ->
             var sum = 0
             for (channel in 0 until channels) sum += interleaved[frame * channels + channel]
-            (sum / channels).roundToInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+            (sum.toDouble() / channels).roundToInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
         }
     }
 

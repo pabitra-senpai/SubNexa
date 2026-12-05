@@ -6,7 +6,10 @@ plugins {
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-        freeCompilerArgs.add("-Xjvm-default=all")
+        // Kotlin 2.2+ replaced deprecated -Xjvm-default=all with this stable flag.
+        // "no-compatibility" matches the old "all" mode: default methods only,
+        // no compatibility bridges or DefaultImpls classes.
+        freeCompilerArgs.add("-jvm-default=no-compatibility")
     }
 }
 

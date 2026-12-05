@@ -1,6 +1,7 @@
 package com.subnexa.core.command
 
 import com.subnexa.core.model.Cue
+import com.subnexa.core.text.Normalizer
 
 /** Factories producing reversible commands from the current cue list. */
 object CueCommands {
