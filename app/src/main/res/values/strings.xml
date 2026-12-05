@@ -34,7 +34,13 @@
     <string name="export_bom">Include UTF-8 BOM</string>
     <string name="export_save">Save to file</string>
     <string name="export_share">Share</string>
+    <string name="editor_shift_earlier">−1 s</string>
+    <string name="editor_shift_later">+1 s</string>
+    <string name="editor_set_style">Set style</string>
     <string name="overview_search">Search cues</string>
+    <string name="overview_replace_with">Replace with</string>
+    <string name="overview_replace_all">Replace all</string>
+    <string name="overview_results">%1$d results</string>
     <string name="import_overlap_title">Imported cues overlap</string>
     <string name="import_overlap_body">%1$d cues were read, with %2$d overlaps. Normalize timing or keep them as they are?</string>
     <string name="import_normalize">Normalize</string>

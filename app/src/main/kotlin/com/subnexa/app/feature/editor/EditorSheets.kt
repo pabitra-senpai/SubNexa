@@ -57,7 +57,10 @@ fun EditorSheets(viewModel: EditorViewModel, state: EditorUiState, onDismissMess
     }
     if (state.overviewVisible) {
         ModalBottomSheet(onDismissRequest = { viewModel.setSheet(EditorSheet.OVERVIEW, false) }) {
-            CueOverviewSheet(state.cues, onJump = { index ->
+            CueOverviewSheet(
+                cues = state.cues,
+                onReplaceAll = viewModel::replaceAllText,
+                onJump = { index ->
                 val cue = state.cues.getOrNull(index) ?: return@CueOverviewSheet
                 viewModel.select(index)
                 viewModel.updatePosition(cue.startMs)
@@ -201,8 +204,13 @@ private fun ExportSheet(viewModel: EditorViewModel, state: EditorUiState) {
 
 /** Searchable, virtualized cue list used for navigation only. */
 @Composable
-private fun CueOverviewSheet(cues: List<Cue>, onJump: (Int) -> Unit) {
+private fun CueOverviewSheet(
+    cues: List<Cue>,
+    onReplaceAll: (String, String) -> Unit,
+    onJump: (Int) -> Unit
+) {
     var query by remember { mutableStateOf("") }
+    var replacement by remember { mutableStateOf("") }
     val filtered = remember(query, cues) {
         cues.mapIndexed { index, cue -> index to cue }
             .filter { query.isBlank() || it.second.text.contains(query, true) }
@@ -219,6 +227,21 @@ private fun CueOverviewSheet(cues: List<Cue>, onJump: (Int) -> Unit) {
             label = { Text(stringResource(R.string.overview_search)) },
             modifier = Modifier.fillMaxWidth()
         )
+        if (query.isNotBlank()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = replacement,
+                    onValueChange = { replacement = it },
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.overview_replace_with)) },
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = { onReplaceAll(query, replacement) }) {
+                    Text(stringResource(R.string.overview_replace_all))
+                }
+            }
+            Text(stringResource(R.string.overview_results, filtered.size))
+        }
         LazyColumn(modifier = Modifier.fillMaxWidth()) {
             itemsIndexed(filtered) { index, entry ->
                 val cue = entry.second

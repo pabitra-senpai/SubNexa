@@ -120,6 +120,17 @@ fun EditorScreen(
                     ToolbarIcon(SubNexaIcons.Delete, R.string.action_delete, viewModel::deleteCues)
                     ToolbarIcon(SubNexaIcons.Undo, R.string.action_undo, viewModel::undo, state.canUndo)
                     ToolbarIcon(SubNexaIcons.Redo, R.string.editor_redo, viewModel::redo, state.canRedo)
+                    if (state.selection.size > 1) {
+                        TextButton(onClick = { viewModel.shiftTime(-1_000) }) {
+                            Text(stringResource(R.string.editor_shift_earlier))
+                        }
+                        TextButton(onClick = { viewModel.shiftTime(1_000) }) {
+                            Text(stringResource(R.string.editor_shift_later))
+                        }
+                        ToolbarIcon(SubNexaIcons.Edit, R.string.editor_set_style) {
+                            viewModel.setSheet(EditorSheet.APPEARANCE, true)
+                        }
+                    }
                 }
             }
         }
@@ -177,6 +188,12 @@ fun EditorScreen(
                 durationMs = state.project?.durationMs ?: 0,
                 positionMs = state.positionMs,
                 selection = state.selection,
+                waveform = state.waveform,
+                snapping = state.snapping,
+                onToggleSelect = viewModel::toggleSelection,
+                onClearSelection = viewModel::clearSelection,
+                onMove = viewModel::moveCue,
+                onTrim = { index, edge, time -> viewModel.trimCue(index, edge, time) },
                 onScrub = { ms ->
                     controller?.seekTo(ms)
                     viewModel.updatePosition(ms)

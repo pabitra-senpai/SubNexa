@@ -36,6 +36,20 @@ class TimelineMathTest {
     }
 
     @Test
+    fun `snapping prefers targets then grid and can be disabled`() {
+        assertEquals(2_000L, TimelineMath.snapTime(2_120, listOf(0, 2_000, 5_000)))
+        assertEquals(1_200L, TimelineMath.snapTime(1_240, listOf(0, 5_000), gridMs = 100))
+        assertEquals(1_237L, TimelineMath.snapTime(1_237, listOf(1_200), enabled = false))
+    }
+
+    @Test
+    fun `edge hit test uses 48dp handles`() {
+        assertEquals(TimelineMath.Edge.START, TimelineMath.hitTestEdge(100f, 90f, 300f, 48f))
+        assertEquals(TimelineMath.Edge.END, TimelineMath.hitTestEdge(290f, 90f, 300f, 48f))
+        assertNull(TimelineMath.hitTestEdge(190f, 90f, 300f, 48f))
+    }
+
+    @Test
     fun `clamp move prevents overlap`() {
         val (start, end) = TimelineMath.clampMove(2_000, 4_000, 50_000, 1_000, 5_000, 60_000)
         assertEquals(3_000L, start)

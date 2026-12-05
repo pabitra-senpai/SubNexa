@@ -8,7 +8,9 @@ import com.subnexa.app.data.db.CueEntity
 import com.subnexa.app.data.db.ProjectEntity
 import com.subnexa.app.data.media.ImportedSubtitles
 import com.subnexa.app.data.media.SubtitleFileReader
+import com.subnexa.app.data.media.WaveformSource
 import com.subnexa.app.data.model.SubtitleStyle
+import com.subnexa.app.data.prefs.SettingsDataStore
 import com.subnexa.app.data.repo.CueRepository
 import com.subnexa.app.data.repo.ProjectRepository
 import com.subnexa.app.feature.export.ExportService
@@ -51,6 +53,8 @@ data class EditorUiState(
     val overviewVisible: Boolean = false,
     val previewVisible: Boolean = false,
     val pendingImport: ImportedSubtitles? = null,
+    val waveform: FloatArray = FloatArray(0),
+    val snapping: Boolean = true,
     val message: String? = null,
     val canUndo: Boolean = false,
     val canRedo: Boolean = false
@@ -64,6 +68,8 @@ class EditorViewModel @Inject constructor(
     private val projects: ProjectRepository,
     private val cues: CueRepository,
     private val subtitleFiles: SubtitleFileReader,
+    private val waveforms: WaveformSource,
+    private val settings: SettingsDataStore,
     private val exporter: ExportService
 ) : ViewModel() {
     private val projectId: Long = savedStateHandle.get<Long>("projectId") ?: -1L
@@ -77,8 +83,18 @@ class EditorViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            settings.settings.onEach { prefs ->
+                _state.update { it.copy(snapping = prefs.snapping) }
+            }.launchIn(viewModelScope)
+
             val project = withContext(Dispatchers.IO) { projects.get(projectId) }
             val stored = withContext(Dispatchers.IO) { cues.list(projectId) }
+            val waveform = if (project != null && project.videoUri.isNotBlank()) {
+                withContext(Dispatchers.IO) {
+                    runCatching { waveforms.peaks(projectId, project.videoUri, project.durationMs) }
+                        .getOrDefault(FloatArray(0))
+                }
+            } else FloatArray(0)
             val style = runCatching { json.decodeFromString<SubtitleStyle>(project?.styleJson.orEmpty()) }
                 .getOrDefault(SubtitleStyle.Default)
             val initial = stored.mapIndexed { index, cue ->
@@ -92,6 +108,7 @@ class EditorViewModel @Inject constructor(
                     project = project,
                     cues = initial,
                     style = style,
+                    waveform = waveform,
                     canUndo = history.canUndo,
                     canRedo = history.canRedo
                 )
@@ -224,6 +241,41 @@ class EditorViewModel @Inject constructor(
             TimingEdge.END -> cue.copy(endMs = maxOf(cue.startMs + 1, cue.endMs + deltaMs))
         }
         execute(CueCommands.editCue(_state.value.cues, index, updated))
+    }
+
+    /** Moves a cue to an absolute start time, keeping its duration. */
+    fun moveCue(index: Int, startMs: Long) {
+        val cue = _state.value.cues.getOrNull(index) ?: return
+        val start = startMs.coerceAtLeast(0)
+        execute(CueCommands.editCue(_state.value.cues, index, cue.copy(startMs = start, endMs = start + cue.durationMs)))
+    }
+
+    /** Trims one boundary of a cue. */
+    fun trimCue(index: Int, edge: TimingEdge, timeMs: Long) {
+        val cue = _state.value.cues.getOrNull(index) ?: return
+        val updated = when (edge) {
+            TimingEdge.START -> cue.copy(startMs = timeMs.coerceIn(0, cue.endMs - 1))
+            TimingEdge.END -> cue.copy(endMs = maxOf(cue.startMs + 1, timeMs))
+        }
+        execute(CueCommands.editCue(_state.value.cues, index, updated))
+    }
+
+    /** Selects every cue for bulk edits. */
+    fun selectAll() {
+        _state.update { it.copy(selection = it.cues.indices.toSet()) }
+    }
+
+    /** Clears the selection. */
+    fun clearSelection() {
+        _state.update { it.copy(selection = emptySet()) }
+    }
+
+    /** Find-and-replace across all cue texts. */
+    fun replaceAllText(find: String, replacement: String) {
+        if (find.isEmpty()) return
+        val before = _state.value.cues
+        val after = before.map { it.copy(text = it.text.replace(find, replacement)) }
+        if (after != before) execute(CueCommands.replaceAll(before, after, "Find and replace"))
     }
 
     /** Shifts all cues or only the selection. */

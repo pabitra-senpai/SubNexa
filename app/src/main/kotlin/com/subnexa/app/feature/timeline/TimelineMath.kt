@@ -45,6 +45,30 @@ object TimelineMath {
         return cues.indexOfFirst { timeMs in it.startMs..it.endMs }.takeIf { it >= 0 }
     }
 
+    /** Snaps a time to the nearest target within [thresholdMs], then to the grid. */
+    fun snapTime(
+        valueMs: Long,
+        targets: List<Long>,
+        gridMs: Long = 100L,
+        thresholdMs: Long = 250L,
+        enabled: Boolean = true
+    ): Long {
+        if (!enabled) return valueMs
+        val nearest = targets.minByOrNull { kotlin.math.abs(it - valueMs) }
+        if (nearest != null && kotlin.math.abs(nearest - valueMs) <= thresholdMs) return nearest
+        return (valueMs / gridMs) * gridMs
+    }
+
+    /** True when a pointer x lies inside a trim handle's 48 dp hit area. */
+    fun hitTestEdge(x: Float, startX: Float, endX: Float, handleWidth: Float): Edge? = when {
+        x - startX <= handleWidth -> Edge.START
+        endX - x <= handleWidth -> Edge.END
+        else -> null
+    }
+
+    /** Which boundary of a block a pointer is near. */
+    enum class Edge { START, END }
+
     /** Clamps a drag result against neighbours so blocks never overlap. */
     fun clampMove(
         startMs: Long,
