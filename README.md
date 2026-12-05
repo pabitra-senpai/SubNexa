@@ -24,7 +24,7 @@ Phase 8 adds the in-app updater (stable and beta channels, variant-matched APK d
 
 The owner builds from a phone using GitHub Actions; no Android Studio is required.
 
-Local build requirements: JDK 17, Android SDK platform 36, build-tools 36.0.0, NDK `27.2.12479018`, CMake 3.22.1 and the `whisper.cpp` submodule.
+Local build requirements: JDK 17, Gradle 9.5.0 (wrapper), AGP 9.3.3, Android SDK platform 37 (`platforms;android-37.0`), build-tools 36.0.0, NDK `27.2.12479018`, CMake 3.22.1 and the `whisper.cpp` submodule.
 
 ```sh
 git submodule update --init --recursive

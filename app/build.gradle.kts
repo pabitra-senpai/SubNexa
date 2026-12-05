@@ -2,7 +2,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
@@ -135,21 +134,22 @@ android {
         checkReleaseBuilds = true
     }
 
-    applicationVariants.all {
-        val variant = this
-        outputs.all {
-            val abi = when (variant.flavorName) {
-                "lite" -> "armeabi-v7a"
-                "standard", "pro" -> "arm64-v8a"
-                else -> "universal"
-            }
-            val fileName = if (abi == "universal") {
-                "SubNexa-${variant.versionName}-universal.apk"
-            } else {
-                "SubNexa-${variant.versionName}-${variant.flavorName}-${abi}.apk"
-            }
-            (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName = fileName
+}
+
+// AGP 9 removed the legacy applicationVariants API; use the Variant API instead.
+androidComponents {
+    onVariants { variant ->
+        val abi = when (variant.flavorName) {
+            "lite" -> "armeabi-v7a"
+            "standard", "pro" -> "arm64-v8a"
+            else -> "universal"
         }
+        val fileName = if (abi == "universal") {
+            "SubNexa-$versionNameValue-universal.apk"
+        } else {
+            "SubNexa-$versionNameValue-${variant.flavorName}-$abi.apk"
+        }
+        variant.outputs.forEach { output -> output.outputFileName.set(fileName) }
     }
 }
 

@@ -67,6 +67,7 @@ jobs:
               return match.group(1)
 
           print(f"ANDROID_COMPILE_SDK={pinned('compileSdk')}")
+          print(f"ANDROID_PLATFORM_PACKAGE={pinned('compileSdkPackage')}")
           print(f"ANDROID_BUILD_TOOLS={pinned('buildTools')}")
           print(f"ANDROID_NDK_VERSION={pinned('ndk')}")
           print(f"ANDROID_CMAKE_VERSION={pinned('cmake')}")
@@ -77,7 +78,7 @@ jobs:
           set -euo pipefail
           yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
           "$SDKMANAGER" --install \
-            "platforms;android-${ANDROID_COMPILE_SDK}" \
+            "${ANDROID_PLATFORM_PACKAGE}" \
             "build-tools;${ANDROID_BUILD_TOOLS}" \
             "ndk;${ANDROID_NDK_VERSION}" \
             "cmake;${ANDROID_CMAKE_VERSION}"

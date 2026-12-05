@@ -1,15 +1,16 @@
 [versions]
-# Toolchain: mutually compatible set. Gradle 9.3.1 (wrapper) + AGP 9.3.1 +
+# Toolchain: mutually compatible set. Gradle 9.5.0 (wrapper) + AGP 9.3.3 +
 # Kotlin 2.3.21 + KSP 2.3.15 + Compose compiler 2.3.21.
-# These four entries are the single source of truth for CI/Release SDK installs:
+# These entries are the single source of truth for CI/Release SDK installs:
 # the workflows read them from this file, and Gradle reads the same values here.
-agp = "9.3.1"
+agp = "9.3.3"
 kotlin = "2.3.21"
 ksp = "2.3.15"
 ndk = "27.2.12479018"
 buildTools = "36.0.0"
 cmake = "3.22.1"
-compileSdk = "36"
+compileSdk = "37"
+compileSdkPackage = "platforms;android-37.0"
 minSdk = "26"
 targetSdk = "36"
 
@@ -82,7 +83,6 @@ androidx-espresso-core = { module = "androidx.test.espresso:espresso-core", vers
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
